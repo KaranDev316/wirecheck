@@ -20,7 +20,6 @@ DEFAULT_EXCLUDE = [
     "*/.venv/*",
     "*/venv/*",
     "env/*",
-    "*/env/*",
     ".tox/*",
     "*/.tox/*",
     ".nox/*",
