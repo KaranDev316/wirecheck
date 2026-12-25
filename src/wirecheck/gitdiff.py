@@ -601,8 +601,10 @@ def changes_for_files(root: Path, files: list[str]) -> ChangeSet:
     """Without git: treat the given files as entirely new code."""
     cs = ChangeSet(base=None, root=root.resolve())
     for f in files:
+        path = cs.root / f
         try:
-            rel = (cs.root / f).resolve().relative_to(cs.root).as_posix()
+            # Only the folder is resolved: a link in the project that points outside keeps its own name.
+            rel = (path.parent.resolve() / path.name).relative_to(cs.root).as_posix()
         except ValueError as exc:
             raise ValueError(f"--files: {f} is outside the project") from exc
         cs.added_lines[rel] = _file_lines(root, rel)
