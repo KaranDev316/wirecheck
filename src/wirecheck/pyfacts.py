@@ -797,7 +797,7 @@ def pytest_module_skip(body: list[ast.stmt]) -> bool:
     return False
 
 
-PYTEST_ENV_VARS = frozenset({"PYTEST_CURRENT_TEST", "PYTEST_VERSION", "PYTEST_XDIST_WORKER"})
+PYTEST_ENV_VARS = {"PYTEST_CURRENT_TEST", "PYTEST_VERSION", "PYTEST_XDIST_WORKER"}  # wirecheck: ignore[WC404]
 
 
 def is_test_special_case(node: ast.AST) -> bool:
