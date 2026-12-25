@@ -521,3 +521,21 @@ def test_the_action_never_runs_code_of_the_checkout():
     install = text.split("- name: Install wirecheck")[1].split("- name:")[0]
     assert "working-directory: ${{ runner.temp }}" in install
     assert "BASE_ARGS=(--settings-from-base)" in text
+
+
+def test_files_rejects_paths_outside_project(tmp_path, capsys):
+    root = tmp_path / "project"
+    root.mkdir()
+    outside = tmp_path / "outside.py"
+    outside.write_text("print(undefined_name)\n")
+    for path in ("../outside.py", str(outside)):
+        assert cli.main(["check", "--root", str(root), "--files", path]) == 2
+        err = capsys.readouterr().err
+        assert path in err and "outside the project" in err
+
+
+def test_files_checks_normalized_project_path(tmp_path, capsys):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "a.py").write_text("print(undefined_name)\n")
+    assert cli.main(["check", "--root", str(tmp_path), "--files", "sub/../a.py"]) == 1
+    assert "WC104" in capsys.readouterr().out
